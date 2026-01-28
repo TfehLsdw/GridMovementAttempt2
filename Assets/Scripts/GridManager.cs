@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,7 +12,12 @@ public class GridManager : MonoBehaviour
     [SerializeField] private float _cellSize = 1f; //make it affect cell size
     [SerializeField] private float _heightOffset = 0f;
     [SerializeField] private GridCell _cellPrefab;
-    
+
+    //SPLIT LATER 2
+    [Header("Unit Settings")]
+    [SerializeField] private GridUnit _unitPrefab;
+    private GridUnit _spawnedUnit;
+
     private Vector3 _gridOrigin = Vector3.zero;
     private Grid2D<GridCell> _grid;
 
@@ -20,6 +26,11 @@ public class GridManager : MonoBehaviour
         //grid
         _grid = new(_gridWidth, _gridHeight, _gridOrigin, _cellSize, _cellSpacing);
         InstantiateGrid();
+
+        //unit SPLIT LATER 2
+        Vector3 unitPos = _grid.GetWorldPosition(0, 0);
+        unitPos.y = 0.55f; //magic number for now that makes the bottom of the unit touch the cell
+        _spawnedUnit = Instantiate(_unitPrefab, unitPos, Quaternion.identity);
     }
 
     private void InstantiateGrid()
@@ -39,7 +50,7 @@ public class GridManager : MonoBehaviour
 
                 string cellName = ($"cell{x}_{z}");
                 cell.name = cellName;
-
+                cell.Init(x, z);
                 _grid.SetGridObject(x, z, cell);
             }
         }
@@ -67,6 +78,14 @@ public class GridManager : MonoBehaviour
         if (!Physics.Raycast(mouseRay, out RaycastHit rayHit)) return;
 
         GameObject hitObject = rayHit.collider.gameObject;
+
+        int xPos = hitObject.GetComponent<GridCell>().x;
+        int zPos = hitObject.GetComponent<GridCell>().z;
+
+        Vector3 newUnitPos = _grid.GetWorldPosition(xPos, zPos);
+        newUnitPos.y = 0.55f;
+
+        _spawnedUnit.transform.position = newUnitPos;
         Debug.Log(hitObject.name);
     }
 }
