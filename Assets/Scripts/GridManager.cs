@@ -14,9 +14,11 @@ public class GridManager : MonoBehaviour
     [SerializeField] private GridCell _cellPrefab;
 
     //SPLIT LATER 2
+    /*
     [Header("Unit Settings")]
     [SerializeField] private GridUnit _unitPrefab;
     private GridUnit _spawnedUnit;
+    */
 
     private Vector3 _gridOrigin = Vector3.zero;
     private Grid2D<GridCell> _grid;
@@ -28,9 +30,10 @@ public class GridManager : MonoBehaviour
         InstantiateGrid();
 
         //unit SPLIT LATER 2
+        /*
         Vector3 unitPos = _grid.GetWorldPosition(0, 0);
         unitPos.y = 0.55f; //magic number for now that makes the bottom of the unit touch the cell
-        _spawnedUnit = Instantiate(_unitPrefab, unitPos, Quaternion.identity);
+        _spawnedUnit = Instantiate(_unitPrefab, unitPos, Quaternion.identity);*/
     }
 
     private void InstantiateGrid()
@@ -82,10 +85,12 @@ public class GridManager : MonoBehaviour
         int xPos = hitObject.GetComponent<GridCell>().x;
         int zPos = hitObject.GetComponent<GridCell>().z;
 
+        //TEMP TELEPORTING LOGIC, POSSIBLY DELETE ENTIRELY
+        /*
         Vector3 newUnitPos = _grid.GetWorldPosition(xPos, zPos);
         newUnitPos.y = 0.55f;
 
-        _spawnedUnit.transform.position = newUnitPos;
+        _spawnedUnit.transform.position = newUnitPos;*/
         Debug.Log(hitObject.name);
     }
 }
