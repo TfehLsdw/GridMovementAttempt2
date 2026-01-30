@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class GridManager : MonoBehaviour
 {
+    public static GridManager Instance { get; private set; }
+
     [Header("Grid Settings")]
     [SerializeField] private int _gridWidth = 5;
     [SerializeField] private int _gridHeight = 5;
@@ -23,11 +26,24 @@ public class GridManager : MonoBehaviour
     private Vector3 _gridOrigin = Vector3.zero;
     private Grid2D<GridCell> _grid;
 
+    public Grid2D<GridCell> Grid => _grid;
+
     private void Awake()
     {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+
         //grid
         _grid = new(_gridWidth, _gridHeight, _gridOrigin, _cellSize, _cellSpacing);
         InstantiateGrid();
+
+       
 
         //unit SPLIT LATER 2
         /*
@@ -51,9 +67,14 @@ public class GridManager : MonoBehaviour
                 Vector3 worldPosition = _grid.GetWorldPosition(x, z);
                 GridCell cell = Instantiate(_cellPrefab, worldPosition, Quaternion.identity, this.transform);
 
-                string cellName = ($"cell{x}_{z}");
-                cell.name = cellName;
-                cell.Init(x, z);
+                bool randomWalkableTemp = true;
+                if (UnityEngine.Random.Range(0, 20) >= 18)
+                {
+                    randomWalkableTemp = false;
+                    cell.GetComponent<GridCellVisual>().ChangeColorToOrange();
+                }
+
+                cell.Init(x, z, randomWalkableTemp);
                 _grid.SetGridObject(x, z, cell);
             }
         }
@@ -82,8 +103,7 @@ public class GridManager : MonoBehaviour
 
         GameObject hitObject = rayHit.collider.gameObject;
 
-        int xPos = hitObject.GetComponent<GridCell>().x;
-        int zPos = hitObject.GetComponent<GridCell>().z;
+
 
         //TEMP TELEPORTING LOGIC, POSSIBLY DELETE ENTIRELY
         /*
@@ -91,6 +111,33 @@ public class GridManager : MonoBehaviour
         newUnitPos.y = 0.55f;
 
         _spawnedUnit.transform.position = newUnitPos;*/
-        Debug.Log(hitObject.name);
+        //Debug.Log(hitObject.name);
+
+        //temporary thing to change the colors according to a path from 0 0
+        int xPos = hitObject.GetComponent<GridCell>().X;
+        int zPos = hitObject.GetComponent<GridCell>().Z;
+
+        for (var x = 0; x < _gridWidth; x++)
+        {
+            for (var z = 0; z < _gridHeight; z++)
+            {
+                GridCell cell = Grid.GetGridObject(x, z);
+                if (!cell.IsWalkable) continue;
+                cell.GetComponent<GridCellVisual>().ChangeColorToWhite();
+            }
+        }
+
+                List<(int x, int z)> tempList = AstarPathfinding.FindPath((0, 0), (xPos, zPos), _grid);
+
+        if (tempList != null)
+        {
+            foreach ((int x, int z) in tempList)
+            {
+                var cell = _grid.GetGridObject(x, z);
+
+                cell.GetComponent<GridCellVisual>().ChangeColorToRed();
+            }
+            Debug.Log($"the path is {tempList.ToCommaSeparatedString()}");
+        }
     }
 }

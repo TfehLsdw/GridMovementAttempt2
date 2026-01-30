@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1308240057995036778}
   - component: {fileID: 5170370409049746754}
   - component: {fileID: 7528140932984138103}
+  - component: {fileID: -2879186529741644489}
   m_Layer: 0
   m_Name: GridCell
   m_TagString: Untagged
@@ -124,3 +125,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49f5acf7e41af344ba650d20045c2348, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridCell
+  Parent: {fileID: 0}
+  CostG: 9999999
+  CostH: 0
+--- !u!114 &-2879186529741644489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2843556356678164336}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d6478cbb895bc34c8a904fc2eb3ed9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  _meshRenderer: {fileID: 1308240057995036778}
