@@ -9,6 +9,9 @@ public static class AstarPathfinding
     {
         grid ??= GridManager.Instance.Grid;
 
+        GridCell startCell = grid.GetGridObject(startPoint.X, startPoint.Z);
+        GridCell targetCell = grid.GetGridObject(targetPoint.X, targetPoint.Z);
+
         #region Validation Checks
         if (!grid.IsValidGridPosition(startPoint.X, startPoint.Z) || !grid.IsValidGridPosition(targetPoint.X, targetPoint.Z))
         {
@@ -16,8 +19,6 @@ public static class AstarPathfinding
             return null;
         }
 
-        GridCell startCell = grid.GetGridObject(startPoint.X, startPoint.Z);
-        GridCell targetCell = grid.GetGridObject(targetPoint.X, targetPoint.Z);
         if (!targetCell.IsWalkable)
         {
             Debug.Log("target unable to be reached, returning null");
