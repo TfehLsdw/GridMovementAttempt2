@@ -29,8 +29,10 @@ public static class AstarPathfinding
         startCell.CostG = 0;
         startCell.CostH = CalculateHcost(startCell, targetCell);
 
-        List<GridCell> openSet = new();
-        openSet.Add(startCell);
+        List<GridCell> openSet = new()
+        {
+            startCell
+        };
 
         List<GridCell> closedSet = new();
 
@@ -47,6 +49,8 @@ public static class AstarPathfinding
                 //Debug.Log("reached target yoopdidoo");
 
                 List<(int X, int Z)> path = ReconstructPath(cell);
+
+
                 return path;
             }
 
@@ -80,8 +84,14 @@ public static class AstarPathfinding
     }
 
     private static int CalculateHcost(GridCell cell, GridCell targetCell)
-    {
-        return Math.Abs(cell.X - targetCell.X) + Math.Abs(cell.Z - targetCell.Z);
+    { 
+        //float worldDistance = Vector3.Distance(cell.transform.position, targetCell.transform.position);
+        int gridDistance = Math.Abs(cell.X - targetCell.X) + Math.Abs(cell.Z - targetCell.Z);
+
+        //float newH = gridDistance + worldDistance / 20;
+
+        return gridDistance;
+
     }
 
     private static GridCell GetCellWithLowestF(List<GridCell> openSet)
@@ -113,12 +123,13 @@ public static class AstarPathfinding
 
     private static List<(int x, int z)> GetNeighborCoordinates(int cellX, int cellZ, int gridWidth, int gridHeight)
     {
-        //a primitive way to alternate between checking horizontal and vertical, doesnt work consistently but at least the paths are somewhat more interesting
-        bool MoveHorizontal = ((cellX + cellZ) % 2 == 0);
-
-        (int dirX, int dirZ)[] directions = MoveHorizontal 
-            ? new[] { (-1, 0), (1, 0), (0, -1), (0, 1) } 
-            : new[] { (0, -1), (0, 1),(-1, 0), (1, 0) };
+        (int dirX, int dirZ)[] directions =
+        {
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1)
+        };
 
         List<(int x, int z)> NeighborCoordinates = new();
 
@@ -134,5 +145,18 @@ public static class AstarPathfinding
         }
 
         return NeighborCoordinates;
+    }
+
+    private static void ResetAllAstarData(List<GridCell> openSet, List<GridCell> closedSet)
+    {
+        foreach (GridCell cell in openSet)
+        {
+            cell.ResetAstarData();
+        }
+
+        foreach (GridCell cell in openSet)
+        {
+            cell.ResetAstarData();
+        }
     }
 }

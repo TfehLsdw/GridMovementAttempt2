@@ -10,14 +10,22 @@ public class GridCell : MonoBehaviour
     public bool IsWalkable => _isWalkable;
     public int MovementCost => _movementCost;
 
+    private static int _defaultG = 9999999;
+    private static int _defaultH = 0;
 
     public GridCell Parent;
 
-    public int CostG = 9999999; //G needs to start super high for A* pathfinding to work properly
-    public int CostH = 0;
+    public int CostG = _defaultG; //G needs to start super high for A* pathfinding to work properly
+    public int CostH = _defaultH;
     public int CostF => CostG + CostH;
 
 
+    public void ResetAstarData()
+    {
+        CostG = _defaultG;
+        CostH = _defaultH;
+        Parent = null;
+    }
 
     public void Init(int xIndex, int zIndex, bool isWalkable = true, int movementCost = 1)
     {
