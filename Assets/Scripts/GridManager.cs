@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,18 +17,12 @@ public class GridManager : MonoBehaviour
     [SerializeField] private float _heightOffset = 0f;
     [SerializeField] private GridCell _cellPrefab;
 
-    //SPLIT LATER 2
-    /*
-    [Header("Unit Settings")]
-    [SerializeField] private GridUnit _unitPrefab;
-    private GridUnit _spawnedUnit;
-    */
-
     private Vector3 _gridOrigin = Vector3.zero;
     private Grid2D<GridCell> _grid;
 
     public Grid2D<GridCell> Grid => _grid;
 
+    private Pathfinder _pathfinder;
     private void Awake()
     {
         if (Instance == null)
@@ -43,14 +38,10 @@ public class GridManager : MonoBehaviour
         _grid = new(_gridWidth, _gridHeight, _gridOrigin, _cellSize, _cellSpacing);
         InstantiateGrid();
 
-       
 
-        //unit SPLIT LATER 2
-        /*
-        Vector3 unitPos = _grid.GetWorldPosition(0, 0);
-        unitPos.y = 0.55f; //magic number for now that makes the bottom of the unit touch the cell
-        _spawnedUnit = Instantiate(_unitPrefab, unitPos, Quaternion.identity);*/
-    }
+        Debug.Log(Vector3.Distance(_grid.GetGridObject(0, 0).transform.position, _grid.GetGridObject(12, 3).transform.position));
+        Debug.Log(Vector3.Distance(_grid.GetGridObject(0, 6).transform.position, _grid.GetGridObject(12, 3).transform.position));
+        }
 
     private void InstantiateGrid()
     {
@@ -103,16 +94,6 @@ public class GridManager : MonoBehaviour
 
         GameObject hitObject = rayHit.collider.gameObject;
 
-
-
-        //TEMP TELEPORTING LOGIC, POSSIBLY DELETE ENTIRELY
-        /*
-        Vector3 newUnitPos = _grid.GetWorldPosition(xPos, zPos);
-        newUnitPos.y = 0.55f;
-
-        _spawnedUnit.transform.position = newUnitPos;*/
-        //Debug.Log(hitObject.name);
-
         //temporary thing to change the colors according to a path from 0 0
         int xPos = hitObject.GetComponent<GridCell>().X;
         int zPos = hitObject.GetComponent<GridCell>().Z;
@@ -126,18 +107,57 @@ public class GridManager : MonoBehaviour
                 cell.GetComponent<GridCellVisual>().ChangeColorToWhite();
             }
         }
+        _pathfinder = new(false, _grid);
 
-                List<(int x, int z)> tempList = AstarPathfinding.FindPath((0, 0), (xPos, zPos), _grid);
+        Point zerozero = new(0,6);
+        Point targetPoint = new(xPos, zPos);
 
-        if (tempList != null)
+        List<GridCell> path = _pathfinder.Search(zerozero, targetPoint);
+
+        if (path != null)
         {
-            foreach ((int x, int z) in tempList)
+            foreach (GridCell cell in path)
             {
-                var cell = _grid.GetGridObject(x, z);
-
                 cell.GetComponent<GridCellVisual>().ChangeColorToRed();
             }
-            Debug.Log($"the path is {tempList.ToCommaSeparatedString()}");
         }
     }
+
+    //this would have been really nice to have inside the Grid2D class but oh well
+    public List<GridCell> GetCellNeighbors(GridCell cell, bool includeDiagonals = false)
+    {
+        List<(int dirX, int dirZ)> directions = new()
+        {
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1)
+        };
+
+        if (includeDiagonals)
+        {
+            directions.Add((-1, -1));
+            directions.Add((-1, 1));
+            directions.Add((1, 1));
+            directions.Add((1, -1));
+        }
+
+        List<GridCell> Neighbors = new();
+
+        foreach ((int dirX, int dirZ) in directions)
+        {
+            int neighborX = cell.X + dirX;
+            int neighborZ = cell.Z + dirZ;
+
+            if ((neighborX < 0 || neighborX > _gridWidth - 1) ||
+                (neighborZ < 0 || neighborZ > _gridHeight - 1)) continue;
+
+            GridCell neighborCell = _grid.GetGridObject(neighborX, neighborZ);
+            //Debug.Log(neighborCell.name);
+            Neighbors.Add(neighborCell);
+        }
+
+        return Neighbors;
+    }
 }
+    
