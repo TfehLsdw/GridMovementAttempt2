@@ -14,7 +14,7 @@ public class GridManager : MonoBehaviour
     [SerializeField] private int _gridHeight = 5;
     [SerializeField] private float _cellSpacing = 0.1f; //make it affect camera
     [SerializeField] private float _cellSize = 1f; //make it affect cell size
-    [SerializeField] private float _heightOffset = 0f;
+    //[SerializeField] private float _heightOffset = 0f;
     [SerializeField] private GridCell _cellPrefab;
 
     private Vector3 _gridOrigin = Vector3.zero;
