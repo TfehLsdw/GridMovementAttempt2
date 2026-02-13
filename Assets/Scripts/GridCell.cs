@@ -23,7 +23,7 @@ public class GridCell : MonoBehaviour
     public GridCell Parent;
     public bool Discovered = false;
 
-    public void ResetAstarData()
+    public void ResetPathfindingData()
     {
         CostG = _defaultG;
         CostH = _defaultH;

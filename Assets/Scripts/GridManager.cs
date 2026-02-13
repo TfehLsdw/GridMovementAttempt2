@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,6 +10,9 @@ using static UnityEngine.UI.CanvasScaler;
 public class GridManager : MonoBehaviour
 {
     public static GridManager Instance { get; private set; }
+
+    //add events here because everyone in the game already know about this
+
 
     [Header("Grid Settings")]
     [SerializeField] private int _gridWidth = 5;
@@ -26,19 +30,18 @@ public class GridManager : MonoBehaviour
     //temporary unit things
     [SerializeField] private GridUnit _unitPrefab;
     private GridUnit _unit;
-    private Point _unitPos;
+    private (int X, int Z) _unitPos;
 
     private Pathfinder _pathfinder;
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
+        if (Instance != null)
         {
             Destroy(gameObject);
+            return;
         }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
 
         //grid
         _grid = new(_gridWidth, _gridHeight, _gridOrigin, _cellSize, _cellSpacing);
@@ -46,7 +49,7 @@ public class GridManager : MonoBehaviour
 
         //temporary unit things
 
-        _unitPos = new(0,0);
+        _unitPos = (0, 0);
 
         Vector3 unitWorldPos = new(0f,0.55f,0f);
         _unit = Instantiate(_unitPrefab, unitWorldPos, Quaternion.identity);
@@ -93,7 +96,7 @@ public class GridManager : MonoBehaviour
         //SPLIT LATER
         var currMouse = Mouse.current;
         if (currMouse == null) return;
-
+        
         if (currMouse.leftButton.wasPressedThisFrame)
         {
             Click();
@@ -128,6 +131,7 @@ public class GridManager : MonoBehaviour
         int xPos = cellObject.GetComponent<GridCell>().X;
         int zPos = cellObject.GetComponent<GridCell>().Z;
 
+        
         for (var x = 0; x < _gridWidth; x++)
         {
             for (var z = 0; z < _gridHeight; z++)
@@ -137,12 +141,16 @@ public class GridManager : MonoBehaviour
                 cell.GetComponent<GridCellVisual>().ChangeColorToWhite();
             }
         }
-        _pathfinder = new(false, _grid);
+        _pathfinder = new(false, 3, _grid);
 
-        Point zerozero = new(0, 0);
-        Point targetPoint = new(xPos, zPos);
+        List<GridCell> reachable = _pathfinder.GetReachableCells((xPos, zPos));
 
-        List<GridCell> path = _pathfinder.Search(zerozero, targetPoint);
+        foreach (GridCell cell in reachable)
+        {
+            cell.GetComponent<GridCellVisual>().ChangeColorToRed();
+        }
+        /*
+        List<GridCell> path = _pathfinder.Search((0, 0), (xPos, zPos));
 
         if (path != null)
         {
@@ -150,46 +158,7 @@ public class GridManager : MonoBehaviour
             {
                 cell.GetComponent<GridCellVisual>().ChangeColorToRed();
             }
-        }
-    }
-
-    //this would have been really nice to have inside the Grid2D class but oh well
-    //I mean there basically is something like this with "is valid grid position" but thats for the validation
-    //so I could and probably should move this to the pathfinder class
-    public List<GridCell> GetCellNeighbors(GridCell cell, bool includeDiagonals = false)
-    {
-        List<(int dirX, int dirZ)> directions = new()
-        {
-            (-1, 0),
-            (1, 0),
-            (0, -1),
-            (0, 1)
-        };
-
-        if (includeDiagonals)
-        {
-            directions.Add((-1, -1));
-            directions.Add((-1, 1));
-            directions.Add((1, 1));
-            directions.Add((1, -1));
-        }
-
-        List<GridCell> Neighbors = new();
-
-        foreach ((int dirX, int dirZ) in directions)
-        {
-            int neighborX = cell.X + dirX;
-            int neighborZ = cell.Z + dirZ;
-
-            if ((neighborX < 0 || neighborX > _gridWidth - 1) ||
-                (neighborZ < 0 || neighborZ > _gridHeight - 1)) continue;
-
-            GridCell neighborCell = _grid.GetGridObject(neighborX, neighborZ);
-            //Debug.Log(neighborCell.name);
-            Neighbors.Add(neighborCell);
-        }
-
-        return Neighbors;
+        }*/
     }
 }
     
