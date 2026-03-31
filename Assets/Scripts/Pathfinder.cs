@@ -26,14 +26,14 @@ public class Pathfinder
         GridCell startCell = _grid.GetGridObject(startPoint.X, startPoint.Z);
         GridCell endCell = _grid.GetGridObject(endPoint.X, endPoint.Z);
 
-        //validation
-        if (!_grid.IsValidGridPosition(startPoint.X, startPoint.Z) || !_grid.IsValidGridPosition(endPoint.X, endPoint.Z))
+        
+        if (!_grid.IsValidGridPosition(startPoint.X, startPoint.Z) || !_grid.IsValidGridPosition(endPoint.X, endPoint.Z)) //validation
         {
             Debug.LogError("Start or target position is not a valid grid point, exiting pathfinding");
             return null;
         }
 
-        if (!endCell.IsWalkable) //this is an early exit not a validation
+        if (!endCell.IsWalkable) //early exit
         {
             Debug.Log("target unable to be reached, exiting pathfinding");
             return null;
@@ -216,6 +216,17 @@ public class Pathfinder
         ResetAllCellsPathfindingData(openSet, closedSet);
 
         return closedSet.ToList();
+    }
+
+    public List<Vector3> ConvertCellPathToVector3(List<GridCell> cellPath)
+    {
+        List<Vector3> vectorList = new();
+
+        foreach (var cell in cellPath)
+        {
+            vectorList.Add(_grid.GetWorldPosition(cell.X, cell.Z, 0.55f));
+        }
+        return vectorList;
     }
 
     //helpers

@@ -1,3 +1,4 @@
+using UnityEditor.Rendering;
 using UnityEngine;
 
 public class GridCell : MonoBehaviour
@@ -13,8 +14,6 @@ public class GridCell : MonoBehaviour
 
     private static readonly float _defaultG = 9999999f;
     private static readonly float _defaultH = 0f;
-
-    
 
     public float CostG = _defaultG; //G needs to start super high for A* pathfinding to work properly
     public float CostH = _defaultH;

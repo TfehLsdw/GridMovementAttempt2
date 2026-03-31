@@ -1,10 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.GraphicsBuffer;
 using static UnityEngine.UI.CanvasScaler;
 
 public class GridManager : MonoBehaviour
@@ -12,7 +14,8 @@ public class GridManager : MonoBehaviour
     public static GridManager Instance { get; private set; }
 
     //add events here because everyone in the game already know about this
-
+    public event Action CellClicked;
+    public event Action UnitClicked;
 
     [Header("Grid Settings")]
     [SerializeField] private int _gridWidth = 5;
@@ -21,16 +24,21 @@ public class GridManager : MonoBehaviour
     [SerializeField] private float _cellSize = 1f; //make it affect cell size
     //[SerializeField] private float _heightOffset = 0f; // <--- will be used for unit positioning
     [SerializeField] private GridCell _cellPrefab;
+    [SerializeField] private Transform _gridRoot;
 
     private Vector3 _gridOrigin = Vector3.zero;
     private Grid2D<GridCell> _grid;
 
     public Grid2D<GridCell> Grid => _grid;
 
-    //temporary unit things
+    private GridUnit _selectedUnit;
+
+    //unit things
     [SerializeField] private GridUnit _unitPrefab;
     private GridUnit _unit;
-    private (int X, int Z) _unitPos;
+
+    //[SerializeField] private UnitController _unitController;
+   // private UnitController _unitController2;
 
     private Pathfinder _pathfinder;
     private void Awake()
@@ -41,24 +49,20 @@ public class GridManager : MonoBehaviour
             return;
         }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+        //DontDestroyOnLoad(gameObject);
 
         //grid
         _grid = new(_gridWidth, _gridHeight, _gridOrigin, _cellSize, _cellSpacing);
         InstantiateGrid();
 
-        //temporary unit things
+        //unit things
+        //_unitController2 = Instantiate(_unitController, Vector3.zero, Quaternion.identity);
 
-        _unitPos = (0, 0);
-
-        Vector3 unitWorldPos = new(0f,0.55f,0f);
+        /*
+        Vector3 unitWorldPos = _grid.GetWorldPosition(4, 2, 0.55f);
         _unit = Instantiate(_unitPrefab, unitWorldPos, Quaternion.identity);
 
-        // the movement: gets the next tile and moves to it
-        //inputs needed for the movement
-        /*
-        - next tile to move to
-         */
+        _unit.Init(4, 2, false, 7, 7);*/
     }
 
     private void InstantiateGrid()
@@ -74,7 +78,7 @@ public class GridManager : MonoBehaviour
             for (var z = 0; z < _gridHeight; z++)
             {
                 Vector3 worldPosition = _grid.GetWorldPosition(x, z);
-                GridCell cell = Instantiate(_cellPrefab, worldPosition, Quaternion.identity, this.transform);
+                GridCell cell = Instantiate(_cellPrefab, worldPosition, Quaternion.identity, _gridRoot);
 
                 bool randomWalkableTemp = true;
                 if (UnityEngine.Random.Range(0, 20) >= 18)
@@ -93,7 +97,6 @@ public class GridManager : MonoBehaviour
     private void Update()
     {
         //clicking
-        //SPLIT LATER
         var currMouse = Mouse.current;
         if (currMouse == null) return;
         
@@ -102,18 +105,36 @@ public class GridManager : MonoBehaviour
             Click();
         }
 
-        //temp unit things
-        //SPLIT LATER
-        Vector3 newUnitWorldPos = new(0f, 0.55f, 5f);
-        Vector3 oldUnitWorldPos = new(0f, 0.55f, 0f);
-        if (_unit.transform.position != newUnitWorldPos)
+        //highlighting thing
+        var unitController = FindFirstObjectByType<UnitController>(); //temporary for testing
+        if (unitController.SelectedUnit != null)
         {
-            _unit.transform.position = Vector3.MoveTowards(_unit.transform.position, newUnitWorldPos, 0.1f);
+            //this is a temporary method to highlight reachable cells
+            for (var x = 0; x < _gridWidth; x++)
+            {
+                for (var z = 0; z < _gridHeight; z++)
+                {
+                    GridCell cell = Grid.GetGridObject(x, z);
+                    if (!cell.IsWalkable) continue;
+                    cell.GetComponent<GridCellVisual>().ChangeColorToWhite();
+                }
+            }
+
+            if (!unitController.SelectedUnit.isMoving)
+            { 
+                List<GridCell> reachable = unitController.SelectedUnit._pathfinder.GetReachableCells((unitController.SelectedUnit.GridPosition.x, unitController.SelectedUnit.GridPosition.z));
+
+                foreach (GridCell cell in reachable)
+                {
+                    cell.GetComponent<GridCellVisual>().ChangeColorToRed();
+                }
+            }
         }
     }
 
     private void Click()
     {
+        var unitController = FindFirstObjectByType<UnitController>(); //temporary for testing
         Vector2 mousePos = Mouse.current.position.ReadValue();
         Ray mouseRay = Camera.main.ScreenPointToRay(mousePos);
 
@@ -121,8 +142,27 @@ public class GridManager : MonoBehaviour
 
         GameObject hitObject = rayHit.collider.gameObject;
 
-       
-        TempChangePathToRedMethod(hitObject);
+        if (hitObject.TryGetComponent<GridCell>(out var _))
+        {
+            if (unitController.SelectedUnit != null)
+            {
+                int xPos = hitObject.GetComponent<GridCell>().X;
+                int zPos = hitObject.GetComponent<GridCell>().Z;
+                unitController.SelectedUnit.MoveUnit((xPos, zPos));
+            }
+            else
+            {
+                Debug.Log("No unit Selected");
+            }
+        }
+
+        if (hitObject.TryGetComponent<GridUnit>(out _))
+        {
+            unitController.SelectedUnit = hitObject.GetComponent<GridUnit>();
+
+           
+
+        }
     }
 
     private void TempChangePathToRedMethod(GameObject cellObject)
