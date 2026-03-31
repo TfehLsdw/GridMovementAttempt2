@@ -16,8 +16,8 @@ public class UnitController : MonoBehaviour
     {       
         _unitList = new();
 
-        SpawnUnit(1, 1, false, 2, 6f);
-        SpawnUnit(0, 0, true, 4, 3f); 
+        SpawnUnit(1, 1, false, 5, 6f);
+        SpawnUnit(0, 0, true, 2, 3f); 
 
 
 
